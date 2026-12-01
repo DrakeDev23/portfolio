@@ -329,7 +329,7 @@
 .security-tools-label { margin: 0 0 22px; color: #b79cff; font-size: 12px; font-weight: 600; letter-spacing: .2em; text-align: center; }
 .security-tools-row { overflow: hidden; mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); }
 .security-tools-row:hover .security-tools-track { animation-play-state: paused; }
-.security-tools-track { --security-gap: 14px; display: flex; width: max-content; animation: security-tools-scroll 30s linear infinite; }
+.security-tools-track { --security-gap: 14px; display: flex; width: max-content; animation: security-tools-scroll 65s linear infinite; }
 .security-tools-copy { display: flex; flex-shrink: 0; gap: var(--security-gap); margin: 0; padding: 0 var(--security-gap) 0 0; list-style: none; }
 .security-tools-pill { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 22px; color: #e6e1fa; font-size: 15px; font-weight: 500; white-space: nowrap; border: 1px solid #2c2552; border-radius: 999px; background: #16113a; }
 .security-tools-pill span { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #8b5cf6; }
