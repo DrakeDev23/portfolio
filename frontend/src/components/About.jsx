@@ -90,7 +90,7 @@ const FOCUS_BARS = [
 const COURSES = [
   'BSIT student',
   '2nd year Student',
-  'AWSSBG membership Officer @ CEC',
+  'AWSSBG Captain @ CEC',
 ]
 
 const CERTIFICATES = [
