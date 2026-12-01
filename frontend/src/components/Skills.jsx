@@ -28,7 +28,10 @@ const COLUMN_DATA = [
   ['PostgreSQL', 'MySQL', 'Supabase', 'Firebase', 'Sqlite', 'Redis', 'Postman'],
 ]
 
-const SECURITY_TOOLS = ["Nmap", "Zenmap", "Wireshark", "Burp Suite", "OWASP ZAP", "GoBuster", "FFUF", "SQLMap", "Metasploit", "Hydra", "John the Ripper"];
+const SECURITY_TOOLS = [
+  "Nmap", "Zenmap", "Wireshark", "Burp Suite", "OWASP ZAP", "GoBuster", "FFUF", "SQLMap", "Metasploit", "Hydra", "John the Ripper",
+  "Subfinder", "Assetfinder", "theHarvester", "crt.sh", "httpx", "WhatWeb", "Wappalyzer", "Nuclei", "Nikto", "Dalfox", "Katana", "Sherlock", "Shodan",
+];
 
 const UNIQUE_SECURITY_TOOLS = SECURITY_TOOLS.filter((tool, index, list) =>
   list.findIndex((other) => other.trim().toLowerCase() === tool.trim().toLowerCase()) === index)

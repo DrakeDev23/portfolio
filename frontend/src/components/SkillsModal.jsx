@@ -9,7 +9,7 @@ const SKILL_GROUPS = [
   { id: 'backend', title: 'Backend', items: ['Django', 'Flask', 'FastAPI', 'Laravel', 'ASP.NET'] },
   { id: 'databases', title: 'Databases', items: ['PostgreSQL', 'MySQL', 'Supabase', 'Firebase', 'Sqlite', 'Redis'] },
   { id: 'devops', title: 'DevOps & Tools', items: ['Git', 'GitHub', 'Docker', 'Postman', 'AWS'] },
-  { id: 'security', title: 'Security Tools', items: ['John the Ripper', 'Nmap', 'Zenmap', 'Wireshark', 'Burp Suite', 'OWASP ZAP', 'GoBuster', 'Ffuf', 'Hydra', 'Metasploit'] },
+  { id: 'security', title: 'Security Tools', items: ['John the Ripper', 'Nmap', 'Zenmap', 'Wireshark', 'Burp Suite', 'OWASP ZAP', 'GoBuster', 'Ffuf', 'Hydra', 'Metasploit', 'Subfinder', 'Assetfinder', 'theHarvester', 'crt.sh', 'httpx', 'WhatWeb', 'Wappalyzer', 'Nuclei', 'Nikto', 'Dalfox', 'Katana', 'Sherlock', 'Shodan'] },
 ]
 
 const TABS = [{ id: 'all', title: 'All' }, ...SKILL_GROUPS]
