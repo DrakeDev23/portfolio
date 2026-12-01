@@ -182,7 +182,26 @@ EVENTS = [
         "name": "Malfunction Hackathon",
         "location": "iACADEMY Cebu, 5th Floor, Filinvest Cyberzone Tower 2",
         "date": "November 21, 2026",
+        "role": "Backend Developer",
         "achievement": "Participant",
         "desc": "Participated in Malfunction Hackathon 2026, developing an AI-integrated system designed around the concept of being useful yet intentionally annoying. Explored creative AI applications, rapid prototyping, and problem-solving while collaborating with fellow developers to turn an unconventional idea into a functional solution."
+    },
+    {
+        "id": "devfest",
+        "name": "GDG Cebu DevFest 2026",
+        "location": "Cebu City",
+        "date": "November 2026",
+        "role": "Attendee",
+        "achievement": None,
+        "desc": "Attended Google Developer Group (GDG) Cebu DevFest 2026, exploring how to build, secure, and scale software in the agentic era alongside fellow developers and tech communities."
+    },
+    {
+        "id": "kiro",
+        "name": "Kiro Workshop",
+        "location": "Cebu City",
+        "date": "November 2026",
+        "role": "Participant",
+        "achievement": None,
+        "desc": "Joined the AWS Student Builder Group Kiro Workshop ('Better Specs, More Focused Projects with Kiro'), learning spec-driven development workflows to build more structured and focused projects."
     }
 ]

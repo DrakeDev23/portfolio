@@ -317,6 +317,38 @@ export const EVENTS_DATA = [
     date: 'November 21, 2026',
     image: '/assets/images/events/malfunction.png',
   },
+  {
+    id: 'devfest',
+    title: 'GDG Cebu DevFest 2026',
+    name: 'GDG Cebu DevFest 2026',
+    badge: 'Attendee',
+    rank: 'ATTENDEE',
+    achievement: null,
+    role: 'Attendee',
+    description:
+      'Attended Google Developer Group (GDG) Cebu DevFest 2026, exploring how to build, secure, and scale software in the agentic era alongside fellow developers and tech communities.',
+    desc:
+      'Attended Google Developer Group (GDG) Cebu DevFest 2026, exploring how to build, secure, and scale software in the agentic era alongside fellow developers and tech communities.',
+    location: 'Cebu City',
+    date: 'November 2026',
+    image: '/assets/images/events/devfest.jpeg',
+  },
+  {
+    id: 'kiro',
+    title: 'Kiro Workshop',
+    name: 'Kiro Workshop',
+    badge: 'Participant',
+    rank: 'PARTICIPANT',
+    achievement: null,
+    role: 'Participant',
+    description:
+      "Joined the AWS Student Builder Group Kiro Workshop ('Better Specs, More Focused Projects with Kiro'), learning spec-driven development workflows to build more structured and focused projects.",
+    desc:
+      "Joined the AWS Student Builder Group Kiro Workshop ('Better Specs, More Focused Projects with Kiro'), learning spec-driven development workflows to build more structured and focused projects.",
+    location: 'Cebu City',
+    date: 'November 2026',
+    image: '/assets/images/events/kiro.jpeg',
+  },
 ]
 
 export default EVENTS_DATA

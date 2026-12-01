@@ -27,6 +27,8 @@ const IMAGE_MAP = {
   owasp: '/assets/images/events/owasp.jpeg',
   hacktoberfest: '/assets/images/events/hacktoberfest.jpeg',
   malfunction: '/assets/images/events/malfunction.png',
+  devfest: '/assets/images/events/devfest.jpeg',
+  kiro: '/assets/images/events/kiro.jpeg',
 }
 
 export default function Events() {
