@@ -8,11 +8,25 @@ const SCENE_MS = 3200
 const FADE_OUT_MS = 500
 
 const SCENES = [
-  { text: 'Drake Gwapo' },
+  { text: 'BSIT Student' },
   { text: 'Fullstack-Developer' },
   { text: 'Student Security Researcher', glitch: true },
   { text: 'Linux Enthusiast', logos: true },
+  { text: 'Focused On Backend Engineering', glitch: true },
+  { text: 'Capture the flag Player' },
+  { text: 'Engineering Beyond Code' },
+  { text: 'Hunting Vulnerabilities', glitch: true },
+  { text: 'From Architecture To Execution' },
+  { text: 'Rooted In Curiosity', glitch: true },
+  { text: 'Open Source Contributor' },
+  { text: 'Think Deep. Build Right.', glitch: true },
+  { text: 'Open Source Believer' },
+  { text: 'From Frontend To Infrastructure' },
+  { text: 'Code. Learn. Build. Repeat' },
+  { text: 'Learning Beyond The Stack...', glitch: true },
 ]
+
+const MIN_INTRO_SCENES = 4
 const FIRST_LOOP_SCENE = 1
 
 const LOGOS = [
@@ -124,7 +138,7 @@ export default function LoadingScreen({ apiUrl, onDone, onReady }) {
     if (exiting) return undefined
     const t = setTimeout(() => {
       const isLast = sceneIndex === SCENES.length - 1
-      if (isLast) fullPassDoneRef.current = true
+      if (sceneIndex + 1 >= MIN_INTRO_SCENES) fullPassDoneRef.current = true
 
       if (fullPassDoneRef.current && statusRef.current === 'ready') {
         setExiting(true)
