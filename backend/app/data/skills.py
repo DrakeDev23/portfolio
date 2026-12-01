@@ -9,6 +9,9 @@ SKILLS = {
     "Cybersecurity": [
         "Nmap", "Burp Suite", "Wireshark", "Hydra",
         "Gobuster", "ffuf", "John the Ripper", "Metasploit",
+        "Subfinder", "Assetfinder", "theHarvester", "crt.sh",
+        "httpx", "WhatWeb", "Wappalyzer", "Nuclei", "Nikto",
+        "Dalfox", "Katana", "Sherlock", "Shodan",
     ],
 }
 
@@ -61,4 +64,17 @@ SECURITY_TOOLS = [
     {"name": "JOHN THE RIPPER", "color": "#8B0000"},
     {"name": "METASPLOIT", "color": "#2C2C2C"},
     {"name": "SQLMAP", "color": "#CC0000"},
+    {"name": "SUBFINDER", "color": "#1E293B"},
+    {"name": "ASSETFINDER", "color": "#0F172A"},
+    {"name": "THEHARVESTER", "color": "#1D4ED8"},
+    {"name": "CRT.SH", "color": "#047857"},
+    {"name": "HTTPX", "color": "#7C3AED"},
+    {"name": "WHATWEB", "color": "#0369A1"},
+    {"name": "WAPPALYZER", "color": "#4F46E5"},
+    {"name": "NUCLEI", "color": "#6D28D9"},
+    {"name": "NIKTO", "color": "#B91C1C"},
+    {"name": "DALFOX", "color": "#EA580C"},
+    {"name": "KATANA", "color": "#DC2626"},
+    {"name": "SHERLOCK", "color": "#0D9488"},
+    {"name": "SHODAN", "color": "#991B1B"},
 ]
