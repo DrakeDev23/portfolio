@@ -29,6 +29,7 @@ const IMAGE_MAP = {
   malfunction: '/assets/images/events/malfunction.png',
   devfest: '/assets/images/events/devfest.jpeg',
   kiro: '/assets/images/events/kiro.jpeg',
+  reinvent: 'assets/images/events/awsreinvent.jpg',
 }
 
 export default function Events() {

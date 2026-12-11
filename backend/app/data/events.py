@@ -203,5 +203,14 @@ EVENTS = [
         "role": "Participant",
         "achievement": None,
         "desc": "Joined the AWS Student Builder Group Kiro Workshop ('Better Specs, More Focused Projects with Kiro'), learning spec-driven development workflows to build more structured and focused projects."
+    },
+    {
+        "id": "reinvent",
+        "name": "AWS re:invent Cebu 2026",
+        "location": "DICT 7",
+        "date": "December 4, 2026",
+        "role": "Volunteer",
+        "achievement": None,
+        "desc": "Participated as a volunteer in AWS re:Invent Cebu 2026, supporting the local cloud computing community while gaining exposure to AWS technologies, cloud innovation, and industry developments. Engaged with fellow developers, IT professionals, and technology enthusiasts to learn and connect with the local AWS community."
     }
 ]
