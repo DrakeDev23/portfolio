@@ -1,8 +1,9 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 import SectionHeader from './SectionHeader'
 import useScrollReveal from '../hooks/useScrollReveal'
-import { usePortfolioData } from '../context/PortfolioContext'
+import { usePortfolioData, useBackendSection } from '../context/PortfolioContext'
 import EventsCarousel from './EventsCarousel'
+import { EventsSkeleton, SectionError, SectionLoading } from './SectionStates'
 import { EVENTS_DATA } from '../constants/eventsData'
 
 const IMAGE_MAP = {
@@ -34,38 +35,12 @@ const IMAGE_MAP = {
 
 export default function Events() {
   const prefetched = usePortfolioData()
-  const [events, setEvents] = useState(prefetched?.events ?? [])
-  const [loading, setLoading] = useState(!prefetched?.events)
+  const section = useBackendSection(prefetched?.bootstrap)
   const [sectionRef, isVisible] = useScrollReveal()
-
-  useEffect(() => {
-    if (prefetched?.events && prefetched.events.length > 0) {
-      setEvents(prefetched.events)
-      setLoading(false)
-      return
-    }
-
-    fetch(`${import.meta.env.VITE_API_URL || ''}/api/events`)
-      .then((r) => {
-        if (!r.ok) throw new Error('Network error')
-        return r.json()
-      })
-      .then((data) => {
-        if (Array.isArray(data) && data.length > 0) {
-          setEvents(data)
-        } else {
-          setEvents(EVENTS_DATA)
-        }
-        setLoading(false)
-      })
-      .catch(() => {
-        setEvents(EVENTS_DATA)
-        setLoading(false)
-      })
-  }, [prefetched?.events])
+  const events = prefetched?.events
 
   const formattedEvents = useMemo(() => {
-    const source = events.length > 0 ? events : EVENTS_DATA
+    const source = events?.length > 0 ? events : EVENTS_DATA
     return source.map((ev, index) => {
       const idKey = String(ev.id || '').replace(/\s/g, '').toLowerCase()
       return {
@@ -105,26 +80,22 @@ export default function Events() {
           <SectionHeader eyebrow="Conference Journey" title="Events & Conferences" />
         </div>
 
-        {loading ? (
-          <div
-            className="rounded-2xl flex items-center justify-center min-h-[400px]"
-            style={{
-              background: 'rgba(122,51,255,0.04)',
-              border: '1px solid rgba(122,51,255,0.12)',
-            }}
-          >
-            <div className="flex flex-col items-center gap-3">
-              <div
-                className="w-9 h-9 rounded-full border-2 animate-spin"
-                style={{
-                  borderColor: 'rgba(122,51,255,0.6)',
-                  borderTopColor: 'transparent',
-                }}
-              />
-              <p className="text-gray-400 text-sm font-mono">Initializing Events...</p>
-            </div>
-          </div>
-        ) : (
+        {section.status === 'loading' && (
+          <SectionLoading label="Loading events">
+            <EventsSkeleton />
+          </SectionLoading>
+        )}
+
+        {section.status === 'error' && (
+          <SectionError
+            className="min-h-[400px]"
+            title="Events couldn't be loaded"
+            message="The server may still be waking up. Please try again in a moment."
+            onRetry={section.retry}
+          />
+        )}
+
+        {section.status === 'ready' && (
           <EventsCarousel
             events={formattedEvents}
             spinSpeed={2.5}

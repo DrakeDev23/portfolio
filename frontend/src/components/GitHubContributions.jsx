@@ -1,5 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { portfolioApi } from '../api/portfolioApi'
+import { useBackendResource } from '../hooks/useBackendResource'
+import { usePortfolioData, useBackendSection } from '../context/PortfolioContext'
+import { GitHubSkeleton, SectionLoading } from './SectionStates'
 
 const LEVEL_COLORS = [
   'rgba(255, 255, 255, 0.055)',
@@ -29,22 +32,14 @@ function errorMessage(error) {
 }
 
 export default function GitHubContributions() {
-  const [data, setData] = useState(null)
-  const [error, setError] = useState(null)
-
-  useEffect(() => {
-    let active = true
-
-    portfolioApi.githubContributions()
-      .then((result) => {
-        if (active) setData(result)
-      })
-      .catch((requestError) => {
-        if (active) setError(requestError)
-      })
-
-    return () => { active = false }
-  }, [])
+  const ctx = usePortfolioData()
+  const resource = useBackendResource(
+    ({ signal }) => portfolioApi.githubContributions({ signal }),
+    { enabled: Boolean(ctx?.backend?.awake) },
+  )
+  const section = useBackendSection(resource)
+  const data = resource.status === 'success' ? resource.data : null
+  const error = resource.error
 
   const monthLabels = useMemo(() => {
     if (!data) return []
@@ -81,10 +76,25 @@ export default function GitHubContributions() {
         </a>
       </div>
 
-      {!data && !error && <p className="text-sm text-gray-400">Loading contribution activity...</p>}
-      {error && <p className="text-sm text-gray-400" role="status">{errorMessage(error)}</p>}
+      {section.status === 'loading' && (
+        <SectionLoading label="Loading GitHub contribution activity">
+          <GitHubSkeleton />
+        </SectionLoading>
+      )}
+      {section.status === 'error' && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-gray-400">{errorMessage(error)}</p>
+          <button
+            type="button"
+            onClick={section.retry}
+            className="rounded-md border border-[#a855f7]/60 bg-[#a855f7]/10 px-3 py-1.5 font-mono text-xs text-purple-200 transition-colors hover:bg-[#a855f7]/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a855f7]"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
-      {data && (
+      {section.status === 'ready' && data && (
         <>
           {data.total === 0 ? (
             <p className="text-sm text-gray-400">No public contribution activity was recorded in the last year.</p>

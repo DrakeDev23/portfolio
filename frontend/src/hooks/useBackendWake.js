@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 
-const PING_INTERVAL_MS = 3000
+// Delay before the next ping after a failed one. Starts short so a warm server
+// is detected quickly, then settles at the last value instead of hammering a
+// server that is still booting.
+const PING_BACKOFF_MS = [1000, 2000, 4000, 6000, 8000]
 
-const REQUEST_TIMEOUT_MS = 8000
+const REQUEST_TIMEOUT_MS = 10_000
 
 const GIVE_UP_AFTER_MS = 90_000
 
@@ -20,6 +23,7 @@ export function useBackendWake(baseUrl) {
     let pingTimer = null
     let giveUpTimer = null
     let inFlight = null
+    let failures = 0
 
     setStatus('waking')
     setAttempts(0)
@@ -77,7 +81,9 @@ export function useBackendWake(baseUrl) {
         return
       }
 
-      const wait = Math.max(0, PING_INTERVAL_MS - (Date.now() - pingStartedAt))
+      const backoff = PING_BACKOFF_MS[Math.min(failures, PING_BACKOFF_MS.length - 1)]
+      failures += 1
+      const wait = Math.max(0, backoff - (Date.now() - pingStartedAt))
       pingTimer = setTimeout(ping, wait)
     }
 

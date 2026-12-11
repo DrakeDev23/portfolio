@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import './styles/animations.css'
 import Navbar from './components/Navbar'
@@ -13,27 +13,35 @@ import Footer from './components/Footer'
 import Chatbot from './components/Chatbot'
 import LoadingScreen from './components/LoadingScreen'
 import { PortfolioProvider } from './context/PortfolioContext'
-import { portfolioApi } from './api/portfolioApi'
-import { FALLBACK_PORTFOLIO_DATA } from './constants/fallbackData'
+import { API, portfolioApi } from './api/portfolioApi'
+import { useBackendWake } from './hooks/useBackendWake'
+import { useBackendResource } from './hooks/useBackendResource'
 
-const SESSION_KEY = 'portfolio_initialized_v6'
-const DATA_KEY = 'portfolio_data_v6'
-const BOOTSTRAP_TIMEOUT_MS = 10000
+const INTRO_KEY = 'portfolio_initialized_v6'
+// v7: v6 could hold the offline fallback saved as if it were real server data.
+const DATA_KEY = 'portfolio_data_v7'
+const BOOTSTRAP_TIMEOUT_MS = 20_000
 
-async function fetchPortfolioData() {
+async function fetchPortfolioData({ signal }) {
+  const d = await portfolioApi.bootstrap({ signal })
+  if (!d || typeof d !== 'object') throw new Error('Invalid bootstrap response')
+  return {
+    profile: d.profile,
+    projects: d.projects,
+    skills: d.skills,
+    events: d.events,
+    experience: d.experience,
+    certifications: d.certifications,
+    health: { status: d.status, database: d.database },
+  }
+}
+
+function readCachedData() {
   try {
-    const d = await portfolioApi.bootstrap({ signal: AbortSignal.timeout(BOOTSTRAP_TIMEOUT_MS) })
-    return {
-      profile: d.profile,
-      projects: d.projects,
-      skills: d.skills,
-      events: d.events,
-      experience: d.experience,
-      certifications: d.certifications,
-      health: { status: d.status, database: d.database },
-    }
+    const saved = sessionStorage.getItem(DATA_KEY)
+    return saved ? JSON.parse(saved) : null
   } catch {
-    return { ...FALLBACK_PORTFOLIO_DATA }
+    return null
   }
 }
 
@@ -57,48 +65,59 @@ function Portfolio() {
 }
 
 export default function App() {
-  const [booted, setBooted] = useState(
-    () => sessionStorage.getItem(SESSION_KEY) === 'true',
-  )
-  const [portfolioData, setPortfolioData] = useState(() => {
-    try {
-      const saved = sessionStorage.getItem(DATA_KEY)
-      return saved ? JSON.parse(saved) : null
-    } catch {
-      return null
-    }
+  const [introDone, setIntroDone] = useState(() => sessionStorage.getItem(INTRO_KEY) === 'true')
+  const [cached] = useState(readCachedData)
+
+  // One wake-up probe and one bootstrap request for the whole page. The intro
+  // only decorates the wait; the portfolio does not depend on it.
+  const wake = useBackendWake(API)
+  const awake = wake.status === 'ready'
+  const bootstrap = useBackendResource(fetchPortfolioData, {
+    enabled: awake,
+    initialData: cached,
+    timeoutMs: BOOTSTRAP_TIMEOUT_MS,
   })
 
-  const [introDone, setIntroDone] = useState(() => booted && portfolioData != null)
-  const fetchStartedRef = useRef(false)
+  useEffect(() => {
+    if (bootstrap.status !== 'success' || bootstrap.data === cached) return
+    try {
+      sessionStorage.setItem(DATA_KEY, JSON.stringify(bootstrap.data))
+    } catch {
+      // storage unavailable or full: the data simply is not cached
+    }
+  }, [bootstrap.status, bootstrap.data, cached])
 
-  const handleServerReady = useCallback(() => {
-    if (fetchStartedRef.current) return
-    fetchStartedRef.current = true
-    fetchPortfolioData().then((data) => {
-      sessionStorage.setItem(SESSION_KEY, 'true')
-      try {
-        sessionStorage.setItem(DATA_KEY, JSON.stringify(data))
-      } catch {}
-      setPortfolioData(data)
-      setBooted(true)
-    })
-  }, [])
+  const handleIntroDone = () => {
+    try {
+      sessionStorage.setItem(INTRO_KEY, 'true')
+    } catch {
+      // ignore: the intro just plays again next visit
+    }
+    setIntroDone(true)
+  }
 
-  const showPortfolio = introDone && booted && portfolioData
+  const backend = {
+    awake,
+    waking: wake.status === 'waking',
+    wakeFailed: wake.status === 'failed',
+    retryWake: wake.retry,
+  }
 
   return (
-    <PortfolioProvider portfolioData={portfolioData}>
+    <PortfolioProvider
+      portfolioData={bootstrap.data}
+      backend={backend}
+      bootstrap={bootstrap}
+    >
       <AnimatePresence mode="wait">
         {!introDone ? (
           <LoadingScreen
             key="boot"
-            apiUrl={import.meta.env.VITE_API_URL}
-            onReady={handleServerReady}
-            onDone={() => setIntroDone(true)}
+            status={wake.status}
+            attempts={wake.attempts}
+            elapsed={wake.elapsed}
+            onDone={handleIntroDone}
           />
-        ) : !showPortfolio ? (
-          <div key="waiting" className="fixed inset-0 bg-black" />
         ) : (
           <motion.div
             key="portfolio"
