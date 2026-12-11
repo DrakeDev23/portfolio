@@ -1,12 +1,14 @@
-import { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef } from 'react'
+import { useState, useLayoutEffect, useMemo, useCallback, useRef } from 'react'
 import { motion } from 'framer-motion'
-import { usePortfolioData } from '../context/PortfolioContext'
+import { usePortfolioData, useBackendSection } from '../context/PortfolioContext'
 import { PROJECTS_DATA } from '../constants/projectsData'
+import { API } from '../api/portfolioApi'
 import { getProjectImage } from '../constants/projectImages'
 import { getGroup, GROUP_ORDER } from '../constants/projectGroups'
 import FilterTabs from './FilterTabs'
 import ProjectCard from './ProjectCard'
 import ProjectModal from './ProjectModal'
+import { ProjectsSkeleton, SectionError, SectionLoading } from './SectionStates'
 
 const INITIAL_VISIBLE = 6
 const LIKED_KEY = 'likedProjects'
@@ -31,34 +33,26 @@ const prioritizeProjects = (items) => {
   return list
 }
 
+const projectsFrom = (prefetched) =>
+  prefetched?.projects?.length ? prioritizeProjects(prefetched.projects) : PROJECTS_DATA
+
 export default function ProjectsSection() {
   const prefetched = usePortfolioData()
-  const initialProjects = prefetched?.projects?.length ? prioritizeProjects(prefetched.projects) : PROJECTS_DATA
+  const section = useBackendSection(prefetched?.bootstrap)
 
-  const [projects, setProjects] = useState(initialProjects)
+  const [projects, setProjects] = useState(() => projectsFrom(prefetched))
+  const [source, setSource] = useState(prefetched?.projects)
   const [activeFilter, setActiveFilter] = useState(ALL)
   const [expanded, setExpanded] = useState(false)
   const [likedIds, setLikedIds] = useState(getLikedSet)
   const [modalIndex, setModalIndex] = useState(null)
 
-  const apiUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
-
-  useEffect(() => {
-    if (prefetched?.projects?.length) {
-      setProjects(prioritizeProjects(prefetched.projects))
-      return
-    }
-    let cancelled = false
-    fetch(`${apiUrl}/api/projects`)
-      .then((r) => r.json())
-      .then((data) => {
-        if (!cancelled && Array.isArray(data) && data.length > 0) setProjects(prioritizeProjects(data))
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [prefetched?.projects, apiUrl])
+  // Adopt the projects once the shared bootstrap request delivers them. Done
+  // during render (not in an effect) so the static list is never painted first.
+  if (prefetched?.projects !== source) {
+    setSource(prefetched?.projects)
+    setProjects(projectsFrom(prefetched))
+  }
 
   const tabs = useMemo(() => {
     const counts = {}
@@ -117,7 +111,7 @@ export default function ProjectsSection() {
       )
 
       try {
-        const res = await fetch(`${apiUrl}/api/projects/${projectId}/like`, {
+        const res = await fetch(`${API}/api/projects/${projectId}/like`, {
           method: 'PATCH',
         })
         if (!res.ok) throw new Error('Like request failed')
@@ -137,7 +131,7 @@ export default function ProjectsSection() {
         )
       }
     },
-    [likedIds, apiUrl]
+    [likedIds]
   )
 
   const openModal = useCallback((idx) => setModalIndex(idx), [])
@@ -173,39 +167,57 @@ export default function ProjectsSection() {
           </h2>
         </div>
 
-        <FilterTabs tabs={tabs} active={activeFilter} onChange={handleFilter} />
+        {section.status === 'loading' && (
+          <SectionLoading label="Loading projects">
+            <ProjectsSkeleton />
+          </SectionLoading>
+        )}
 
-        <motion.div
-          key={activeFilter}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="grid grid-cols-1 gap-5 md:grid-cols-2"
-        >
-          {visible.map((project, i) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              image={getProjectImage(project.id)}
-              isLiked={likedIds.has(project.id)}
-              onOpen={() => openModal(i)}
-              onLike={() => handleLike(project.id)}
-            />
-          ))}
-        </motion.div>
+        {section.status === 'error' && (
+          <SectionError
+            title="Projects couldn't be loaded"
+            message="The server may still be waking up. Please try again in a moment."
+            onRetry={section.retry}
+          />
+        )}
 
-        {hasMore && (
-          <div className="mt-10 text-center">
-            <button
-              ref={toggleRef}
-              type="button"
-              aria-expanded={expanded}
-              onClick={handleToggle}
-              className="inline-flex items-center rounded-lg border border-white/15 px-5 py-2.5 text-sm font-medium text-gray-200 transition-colors hover:border-[#7A33FF]/50 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7A33FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#090514]"
+        {section.status === 'ready' && (
+          <>
+            <FilterTabs tabs={tabs} active={activeFilter} onChange={handleFilter} />
+
+            <motion.div
+              key={activeFilter}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.25, ease: 'easeOut' }}
+              className="grid grid-cols-1 gap-5 md:grid-cols-2"
             >
-              {expanded ? 'Show less' : `Show all ${filtered.length} projects`}
-            </button>
-          </div>
+              {visible.map((project, i) => (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  image={getProjectImage(project.id)}
+                  isLiked={likedIds.has(project.id)}
+                  onOpen={() => openModal(i)}
+                  onLike={() => handleLike(project.id)}
+                />
+              ))}
+            </motion.div>
+
+            {hasMore && (
+              <div className="mt-10 text-center">
+                <button
+                  ref={toggleRef}
+                  type="button"
+                  aria-expanded={expanded}
+                  onClick={handleToggle}
+                  className="inline-flex items-center rounded-lg border border-white/15 px-5 py-2.5 text-sm font-medium text-gray-200 transition-colors hover:border-[#7A33FF]/50 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7A33FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#090514]"
+                >
+                  {expanded ? 'Show less' : `Show all ${filtered.length} projects`}
+                </button>
+              </div>
+            )}
+          </>
         )}
       </div>
 

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { useBackendWake } from '../hooks/useBackendWake'
 import { useIntroSound } from '../hooks/useIntroSound'
 import '../styles/loader.css'
 
@@ -12,21 +11,10 @@ const SCENES = [
   { text: 'Fullstack-Developer' },
   { text: 'Student Security Researcher', glitch: true },
   { text: 'Linux Enthusiast', logos: true },
-  { text: 'Focused On Backend Engineering', glitch: true },
   { text: 'Capture the flag Player' },
-  { text: 'Engineering Beyond Code' },
-  { text: 'Hunting Vulnerabilities', glitch: true },
-  { text: 'From Architecture To Execution' },
-  { text: 'Rooted In Curiosity', glitch: true },
-  { text: 'Open Source Contributor' },
-  { text: 'Think Deep. Build Right.', glitch: true },
-  { text: 'Open Source Believer' },
-  { text: 'From Frontend To Infrastructure' },
-  { text: 'Code. Learn. Build. Repeat' },
-  { text: 'Learning Beyond The Stack...', glitch: true },
+  { text: 'Focused On Backend Engineering', glitch: true },
 ]
 
-const MIN_INTRO_SCENES = 4
 const FIRST_LOOP_SCENE = 1
 
 const LOGOS = [
@@ -96,7 +84,6 @@ function DistroLogos() {
 
 function statusLine(status, attempts, elapsed) {
   if (status === 'ready') return ''
-  if (status === 'failed') return '[FAIL] Server did not respond in time.'
   if (import.meta.env.PROD) return ''
 
   let message
@@ -110,37 +97,32 @@ function statusLine(status, attempts, elapsed) {
 
 function srMessage(status) {
   if (status === 'ready') return 'Server online. Loading portfolio.'
-  if (status === 'failed') return 'Server did not respond in time. Use the retry button to try again.'
-  return 'Loading portfolio. Waking up the server, this can take up to a minute.'
+  return 'Loading portfolio. The server may take up to a minute to wake up; sections will fill in when it does.'
 }
 
-export default function LoadingScreen({ apiUrl, onDone, onReady }) {
-  const { status, attempts, elapsed, retry } = useBackendWake(apiUrl)
-
+// Every scene plays once. After that the intro loops (from FIRST_LOOP_SCENE)
+// while the server is still waking, and hands over to the portfolio as soon as
+// the server is ready or the wake-up has given up. The portfolio's own sections
+// handle a server that stays down, so the intro never traps the visitor.
+export default function LoadingScreen({ status, attempts, elapsed, onDone }) {
   const [sceneIndex, setSceneIndex] = useState(0)
   const [exiting, setExiting] = useState(false)
 
   const statusRef = useRef(status)
   const fullPassDoneRef = useRef(false)
   const onDoneRef = useRef(onDone)
-  const onReadyRef = useRef(onReady)
   useEffect(() => {
     statusRef.current = status
     onDoneRef.current = onDone
-    onReadyRef.current = onReady
   })
-
-  useEffect(() => {
-    if (status === 'ready') onReadyRef.current?.()
-  }, [status])
 
   useEffect(() => {
     if (exiting) return undefined
     const t = setTimeout(() => {
       const isLast = sceneIndex === SCENES.length - 1
-      if (sceneIndex + 1 >= MIN_INTRO_SCENES) fullPassDoneRef.current = true
+      if (isLast) fullPassDoneRef.current = true
 
-      if (fullPassDoneRef.current && statusRef.current === 'ready') {
+      if (fullPassDoneRef.current && statusRef.current !== 'waking') {
         setExiting(true)
         return
       }
@@ -216,47 +198,28 @@ export default function LoadingScreen({ apiUrl, onDone, onReady }) {
       </div>
 
       <div className="absolute inset-x-0 bottom-6 sm:bottom-8 flex flex-col items-center gap-3 px-4">
-        {status === 'failed' && (
-          <button
-            type="button"
-            onClick={retry}
-            className={[
-              'rounded-md border border-[#a855f7]/60 bg-[#a855f7]/10 px-4 py-2',
-              'font-mono text-xs sm:text-sm text-purple-200',
-              'hover:bg-[#a855f7]/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a855f7]',
-              'transition-colors',
-            ].join(' ')}
-          >
-            Retry connection
-          </button>
-        )}
         {line && (
           <p
             aria-hidden="true"
-            className={[
-              'font-mono text-[11px] sm:text-xs tracking-wide',
-              status === 'failed' ? 'text-red-400' : 'text-purple-400',
-            ].join(' ')}
+            className="font-mono text-[11px] sm:text-xs tracking-wide text-purple-400"
           >
             {line}
           </p>
         )}
-        {status !== 'failed' && (
-          <div className="flex w-[min(78vw,360px)] items-center gap-3" aria-hidden="true">
-            <div className="loader-meter-track flex-1">
-              <div
-                className={`loader-meter-fill ${status === 'ready' ? 'is-done' : ''}`}
-                style={{ width: `${progress}%` }}
-              >
-                <div className="loader-meter-shimmer" />
-                <span className="loader-meter-head" />
-              </div>
+        <div className="flex w-[min(78vw,360px)] items-center gap-3" aria-hidden="true">
+          <div className="loader-meter-track flex-1">
+            <div
+              className={`loader-meter-fill ${status === 'ready' ? 'is-done' : ''}`}
+              style={{ width: `${progress}%` }}
+            >
+              <div className="loader-meter-shimmer" />
+              <span className="loader-meter-head" />
             </div>
-            <span className="w-10 text-right font-mono text-[11px] sm:text-xs tabular-nums text-purple-300">
-              {Math.round(progress)}%
-            </span>
           </div>
-        )}
+          <span className="w-10 text-right font-mono text-[11px] sm:text-xs tabular-nums text-purple-300">
+            {Math.round(progress)}%
+          </span>
+        </div>
       </div>
     </div>
   )
