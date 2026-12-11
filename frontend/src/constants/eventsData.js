@@ -349,6 +349,19 @@ export const EVENTS_DATA = [
     date: 'November 2026',
     image: '/assets/images/events/kiro.jpeg',
   },
+  {
+    id: "reinvent",
+    title: "AWS re:invent Cebu 2026",
+    name: "AWS re:invent Cebu 2026",
+    badge: "Volunteer",
+    rank: "VOLUNTEER",
+    achievement: null,
+    role: "Participant",
+    description: "Participated as a volunteer in AWS re:Invent Cebu 2026, supporting the local cloud computing community while gaining exposure to AWS technologies, cloud innovation, and industry developments. Engaged with fellow developers, IT professionals, and technology enthusiasts to learn and connect with the local AWS community.",
+    location: "DICT 7",
+    date: "December 4, 2026",
+    image: "/assets/images/events/awsreinvent.jpg",
+  }
 ]
 
 export default EVENTS_DATA
