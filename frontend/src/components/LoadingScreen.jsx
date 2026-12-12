@@ -100,10 +100,7 @@ function srMessage(status) {
   return 'Loading portfolio. The server may take up to a minute to wake up; sections will fill in when it does.'
 }
 
-// Every scene plays once. After that the intro loops (from FIRST_LOOP_SCENE)
-// while the server is still waking, and hands over to the portfolio as soon as
-// the server is ready or the wake-up has given up. The portfolio's own sections
-// handle a server that stays down, so the intro never traps the visitor.
+
 export default function LoadingScreen({ status, attempts, elapsed, onDone }) {
   const [sceneIndex, setSceneIndex] = useState(0)
   const [exiting, setExiting] = useState(false)
