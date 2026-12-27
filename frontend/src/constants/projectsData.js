@@ -158,5 +158,15 @@ export const PROJECTS_DATA = [
     color: '#22c55e',
     image: '/assets/images/projects/worthout.jpeg',
     likes: 0,
-  }
+  },
+  {
+    id: 'vanta',
+    title: 'VANTA - Personal AI Penetration Testing Agent',
+    subtitle: 'AI-Powered Security Research & Automated Penetration Testing',
+    desc: 'VANTA is my personal AI-powered penetration testing and security research tool designed to perform authorized security assessments. It combines context-aware AI reasoning, automated reconnaissance, vulnerability discovery, exploitation testing, and security validation to investigate attack surfaces and identify real-world security weaknesses. It serves as my AI-assisted security researcher for conducting penetration tests and exploring complex attack scenarios.',
+    tags: ['Python', 'Go', 'TypeScript', 'AI/LLM', 'React', 'FastAPI', 'SQLite', 'Docker'],
+    color: '#19E6A3',
+    image: '/assets/images/projects/vanta.jpeg',
+    likes: 0,
+  },
 ]

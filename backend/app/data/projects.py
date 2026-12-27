@@ -142,5 +142,14 @@ PROJECTS = [
         "tags": ["React js", "FastAPI", "SQLALchemy", "Postgresql", "Tailwindcss", "Docker", "Groq", "Gemini", "Pydantic"],
         "color": "#3b82f6",
         "image": "/assets/images/projects/stupdt.jpeg"
+    },
+    {
+        "id": "vanta",
+        "title": "VANTA - Personal AI Penetration Testing Agent",
+        "subtitle": "An AI-Powered Security Research & Penetration Testing Engine",
+        "desc": "VANTA is my personal AI-powered security research and penetration testing tool, designed to perform authorized security assessments. It combines context-aware AI reasoning, automated reconnaissance, vulnerability discovery, exploitation testing, and security validation to investigate attack surfaces and identify real-world security weaknesses. It acts as my personal AI security researcher, assisting me throughout the penetration testing process, from initial reconnaissance to vulnerability investigation and exploitation.",
+        "tags": ["Python", "Go", "TypeScript", "React", "FastAPI", "SQLite", "AI/LLM", "Penetration Testing", "Cybersecurity"],
+        "color": "#19E6A3",
+        "image": "/assets/images/projects/vanta.jpeg"
     }
 ]

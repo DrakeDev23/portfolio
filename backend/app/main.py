@@ -6,12 +6,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
+from sqlalchemy.dialects.postgresql import insert
 from slowapi.errors import RateLimitExceeded
 from slowapi import _rate_limit_exceeded_handler
 
 from app.api.api import api_router
 from app.core.limiter import limiter
+from app.data.projects import PROJECTS
 from app.db.database import engine
+from app.db.models import Project
 
 
 @asynccontextmanager
@@ -27,6 +30,13 @@ async def lifespan(app: FastAPI):
             await conn.execute(
                 text("ALTER TABLE projects ADD COLUMN likes INTEGER NOT NULL DEFAULT 0")
             )
+        if PROJECTS:
+            stmt = (
+                insert(Project)
+                .values([{**p, "likes": p.get("likes", 0)} for p in PROJECTS])
+                .on_conflict_do_nothing(index_elements=["id"])
+            )
+            await conn.execute(stmt)
     yield
 
 
