@@ -19,7 +19,7 @@ import { useBackendResource } from './hooks/useBackendResource'
 
 const INTRO_KEY = 'portfolio_initialized_v6'
 // v7: v6 could hold the offline fallback saved as if it were real server data.
-const DATA_KEY = 'portfolio_data_v7'
+const DATA_KEY = 'portfolio_data_v8'
 const BOOTSTRAP_TIMEOUT_MS = 20_000
 
 async function fetchPortfolioData({ signal }) {

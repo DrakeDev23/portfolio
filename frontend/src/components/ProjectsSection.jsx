@@ -22,15 +22,14 @@ const getLikedSet = () => {
   }
 }
 
+const PRIORITY_IDS = ['stupdt', 'vanta']
+
 const prioritizeProjects = (items) => {
   if (!Array.isArray(items)) return items
-  const list = [...items]
-  const idx = list.findIndex((p) => p.id === 'stupdt')
-  if (idx > 0) {
-    const [target] = list.splice(idx, 1)
-    list.unshift(target)
-  }
-  return list
+  const byId = new Map(items.map((p) => [p.id, p]))
+  const prioritized = PRIORITY_IDS.map((id) => byId.get(id)).filter(Boolean)
+  const rest = items.filter((p) => !PRIORITY_IDS.includes(p.id))
+  return [...prioritized, ...rest]
 }
 
 const projectsFrom = (prefetched) =>

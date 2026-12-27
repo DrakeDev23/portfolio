@@ -17,6 +17,7 @@ export const PROJECT_GROUPS = {
   worthout: 'Personal',
   'awscc-flurry': 'Org projects',
   stupdt: 'Hackathons / Competition',
+  vanta: 'Personal'
 }
 
 export const getGroup = (id) => PROJECT_GROUPS[id] ?? null

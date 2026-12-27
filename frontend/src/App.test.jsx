@@ -5,7 +5,7 @@ import { PROJECTS_DATA } from './constants/projectsData'
 import { EVENTS_DATA } from './constants/eventsData'
 
 const INTRO_KEY = 'portfolio_initialized_v6'
-const DATA_KEY = 'portfolio_data_v7'
+const DATA_KEY = 'portfolio_data_v8'
 
 const BOOTSTRAP = {
   status: 'online',
